@@ -640,6 +640,35 @@ function cerrarAvisoAranceles() {
   );
 }
 
+function mostrarAvisoLaboratorio() {
+  const aviso =
+    $("avisoLaboratorio");
+
+  if (!aviso) {
+    return;
+  }
+
+  aviso.classList.remove(
+    "hidden"
+  );
+}
+
+function cerrarAvisoLaboratorio() {
+  const aviso =
+    $("avisoLaboratorio");
+
+  if (!aviso) {
+    return;
+  }
+
+  aviso.classList.add(
+    "hidden"
+  );
+
+  $("laboratorioSeleccionado")
+    ?.focus();
+}
+
 function init() {
   const cerrarAvisoBtn =
     $("cerrarAvisoAranceles");
@@ -648,6 +677,16 @@ function init() {
     cerrarAvisoBtn.addEventListener(
       "click",
       cerrarAvisoAranceles
+    );
+  }
+
+  const cerrarAvisoLaboratorioBtn =
+    $("cerrarAvisoLaboratorio");
+
+  if (cerrarAvisoLaboratorioBtn) {
+    cerrarAvisoLaboratorioBtn.addEventListener(
+      "click",
+      cerrarAvisoLaboratorio
     );
   }
 
@@ -729,8 +768,7 @@ $("imprimir").addEventListener("click", () => {
   const laboratorio = selectorLaboratorio?.value || "";
 
   if (!laboratorio) {
-    alert("Seleccione el laboratorio antes de imprimir.");
-    selectorLaboratorio?.focus();
+    mostrarAvisoLaboratorio();
     return;
   }
 
