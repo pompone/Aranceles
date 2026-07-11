@@ -669,6 +669,35 @@ function cerrarAvisoLaboratorio() {
     ?.focus();
 }
 
+function mostrarAvisoPresupuestoVacio() {
+  const aviso =
+    $("avisoPresupuestoVacio");
+
+  if (!aviso) {
+    return;
+  }
+
+  aviso.classList.remove(
+    "hidden"
+  );
+}
+
+function cerrarAvisoPresupuestoVacio() {
+  const aviso =
+    $("avisoPresupuestoVacio");
+
+  if (!aviso) {
+    return;
+  }
+
+  aviso.classList.add(
+    "hidden"
+  );
+
+  $("codigoBusqueda")
+    ?.focus();
+}
+
 function init() {
   const cerrarAvisoBtn =
     $("cerrarAvisoAranceles");
@@ -687,6 +716,16 @@ function init() {
     cerrarAvisoLaboratorioBtn.addEventListener(
       "click",
       cerrarAvisoLaboratorio
+    );
+  }
+
+  const cerrarAvisoPresupuestoVacioBtn =
+    $("cerrarAvisoPresupuestoVacio");
+
+  if (cerrarAvisoPresupuestoVacioBtn) {
+    cerrarAvisoPresupuestoVacioBtn.addEventListener(
+      "click",
+      cerrarAvisoPresupuestoVacio
     );
   }
 
@@ -760,7 +799,7 @@ function init() {
   
 $("imprimir").addEventListener("click", () => {
   if (!state.presupuesto.length) {
-    alert("Primero agregá al menos un análisis al presupuesto.");
+    mostrarAvisoPresupuestoVacio();
     return;
   }
 
