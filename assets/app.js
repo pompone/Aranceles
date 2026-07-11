@@ -698,6 +698,59 @@ function cerrarAvisoPresupuestoVacio() {
     ?.focus();
 }
 
+function actualizarVigenciaPresupuesto() {
+  const vigencia =
+    $("vigenciaPresupuestoImpresion");
+
+  if (!vigencia) {
+    return;
+  }
+
+  const meses = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre"
+  ];
+
+  const mes =
+    normalizarMes(
+      state.valores.mes
+    );
+
+  const indiceMes =
+    meses.indexOf(mes);
+
+  const anio =
+    Number(state.valores.anio);
+
+  if (
+    indiceMes === -1 ||
+    !Number.isInteger(anio)
+  ) {
+    vigencia.textContent = "";
+    return;
+  }
+
+  const ultimoDia =
+    new Date(
+      anio,
+      indiceMes + 1,
+      0
+    ).getDate();
+
+  vigencia.textContent =
+    `Presupuesto válido hasta el ${ultimoDia} de ${mes} de ${anio}`;
+}
+
 function init() {
   const cerrarAvisoBtn =
     $("cerrarAvisoAranceles");
@@ -709,6 +762,12 @@ function init() {
     );
   }
 
+  $("aceptarAvisoAranceles")
+    ?.addEventListener(
+      "click",
+      cerrarAvisoAranceles
+    );
+
   const cerrarAvisoLaboratorioBtn =
     $("cerrarAvisoLaboratorio");
 
@@ -719,6 +778,12 @@ function init() {
     );
   }
 
+  $("aceptarAvisoLaboratorio")
+    ?.addEventListener(
+      "click",
+      cerrarAvisoLaboratorio
+    );
+
   const cerrarAvisoPresupuestoVacioBtn =
     $("cerrarAvisoPresupuestoVacio");
 
@@ -728,6 +793,12 @@ function init() {
       cerrarAvisoPresupuestoVacio
     );
   }
+
+  $("aceptarAvisoPresupuestoVacio")
+    ?.addEventListener(
+      "click",
+      cerrarAvisoPresupuestoVacio
+    );
 
   $("totalCatalogo").textContent =
     state.catalogo.length;
@@ -812,6 +883,8 @@ $("imprimir").addEventListener("click", () => {
   }
 
   const tituloImpresion = $("tituloPresupuestoImpresion");
+
+  actualizarVigenciaPresupuesto();
 
   
     if (tituloImpresion) {
