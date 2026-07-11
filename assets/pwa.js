@@ -1,9 +1,28 @@
 if ("serviceWorker" in navigator) {
+  let recargandoPorActualizacion = false;
+
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => {
+      if (recargandoPorActualizacion) {
+        return;
+      }
+
+      recargandoPorActualizacion = true;
+      window.location.reload();
+    }
+  );
+
   window.addEventListener("load", async () => {
     try {
       const registro = await navigator.serviceWorker.register(
-        "./service-worker.js"
+        "./service-worker.js?v=1.0.14",
+        {
+          updateViaCache: "none"
+        }
       );
+
+      await registro.update();
 
       console.log(
         "Service Worker registrado correctamente:",
@@ -19,7 +38,7 @@ if ("serviceWorker" in navigator) {
 }
 
 const scriptBusqueda = document.createElement("script");
-scriptBusqueda.src = "assets/busqueda-analisis.js";
+scriptBusqueda.src = "assets/busqueda-analisis.js?v=1.0.14";
 scriptBusqueda.defer = true;
 document.body.appendChild(scriptBusqueda);
 
