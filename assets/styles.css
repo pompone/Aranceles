@@ -541,20 +541,17 @@ select:focus {
   line-height: 1;
 }
 
-.ajax-alert-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.ajax-alert-box .ajax-alert-actions button {
-  margin-left: 0;
+.ajax-alert-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .ajax-alert-box .ajax-alert-accept {
+  display: block;
   width: auto;
   min-width: 86px;
+  height: 36px;
+  margin: 14px auto 0;
   padding: 0 16px;
   border-radius: 10px;
   background: #16a085;
