@@ -1253,9 +1253,17 @@ function exportarCSV() {
   if (
     !state.presupuesto.length
   ) {
-    alert(
-      "Primero agregá al menos un análisis al presupuesto."
-    );
+    mostrarAvisoPresupuestoVacio();
+
+    return;
+  }
+
+  const laboratorio =
+    $("laboratorioSeleccionado")
+      ?.value || "";
+
+  if (!laboratorio) {
+    mostrarAvisoLaboratorio();
 
     return;
   }
