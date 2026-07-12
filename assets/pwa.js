@@ -16,7 +16,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
       const registro = await navigator.serviceWorker.register(
-        "./service-worker.js?v=1.0.14",
+        "./service-worker.js?v=1.0.15",
         {
           updateViaCache: "none"
         }
@@ -38,7 +38,7 @@ if ("serviceWorker" in navigator) {
 }
 
 const scriptBusqueda = document.createElement("script");
-scriptBusqueda.src = "assets/busqueda-analisis.js?v=1.0.14";
+scriptBusqueda.src = "assets/busqueda-analisis.js?v=1.0.15";
 scriptBusqueda.defer = true;
 document.body.appendChild(scriptBusqueda);
 
@@ -67,7 +67,7 @@ if (etiquetaBusqueda) {
 }
 
 if (campoBusqueda) {
-  campoBusqueda.placeholder = "Ej: FA1, Dureza, Fósforo...";
+  campoBusqueda.placeholder = "Ej: FA1, Dureza, Acidez...";
 }
 
 if (ayudaBusqueda) {
