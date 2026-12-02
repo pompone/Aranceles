@@ -857,6 +857,8 @@ function init() {
       "click",
       () => {
         state.presupuesto = [];
+        $("formCliente").reset();
+        $("datosClienteImpresion").replaceChildren();
         renderPresupuesto();
       }
     );
@@ -899,6 +901,50 @@ $("imprimir").addEventListener("click", () => {
 
 
 
+  const dialogo = $("dialogoCliente");
+  const formulario = $("formCliente");
+  const ahora = new Date();
+  formulario.elements.fecha.value = [ahora.getFullYear(), String(ahora.getMonth()+1).padStart(2,"0"), String(ahora.getDate()).padStart(2,"0")].join("-");
+  dialogo.showModal();
+});
+
+$("cancelarCliente").addEventListener("click", () => $("dialogoCliente").close());
+$("formCliente").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const datos = new FormData(form);
+  for (const campo of ["cliente", "identificacion"]) {
+    const input = form.elements[campo];
+    if (!input.value.trim()) {
+      input.value = "";
+      input.reportValidity();
+      return;
+    }
+  }
+  if (!state.presupuesto.length || !$("laboratorioSeleccionado").value) {
+    $("dialogoCliente").close();
+    return;
+  }
+  const cont = $("datosClienteImpresion");
+  cont.replaceChildren();
+  const agregar = (etiqueta, valor) => {
+    if (!valor || !valor.trim()) return;
+    const fila = document.createElement("div");
+    const nombre = document.createElement("strong");
+    nombre.textContent = etiqueta + ": ";
+    fila.append(nombre, document.createTextNode(valor.trim()));
+    cont.append(fila);
+  };
+  agregar("Cliente", datos.get("cliente"));
+  agregar("CUIT / CUIL / DNI", datos.get("identificacion"));
+  agregar("Domicilio", [datos.get("domicilio"), datos.get("localidad")].map(v => v.trim()).filter(Boolean).join(", "));
+  agregar("Teléfono", datos.get("telefono"));
+  agregar("E-mail", datos.get("email"));
+  agregar("Presupuesto N.º", datos.get("numero"));
+  agregar("Fecha de emisión", datos.get("fecha").split("-").reverse().join("/"));
+  const fuente = Number(datos.get("fuente"));
+  document.documentElement.style.setProperty("--budget-print-font", (fuente >= 8 && fuente <= 12 ? fuente : 10) + "pt");
+  $("dialogoCliente").close();
   window.print();
 });
 
