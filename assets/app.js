@@ -913,14 +913,6 @@ $("formCliente").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const datos = new FormData(form);
-  for (const campo of ["cliente", "identificacion"]) {
-    const input = form.elements[campo];
-    if (!input.value.trim()) {
-      input.value = "";
-      input.reportValidity();
-      return;
-    }
-  }
   if (!state.presupuesto.length || !$("laboratorioSeleccionado").value) {
     $("dialogoCliente").close();
     return;
