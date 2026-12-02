@@ -6,11 +6,11 @@
 
   <title>Buscador de análisis por código</title>
 
-  <link rel="stylesheet" href="assets/styles.css?v=1.0.16">
-  <link rel="stylesheet" href="assets/tour.css?v=1.0.16">
-  <link rel="stylesheet" href="assets/header-fix.css?v=1.0.16">
+  <link rel="stylesheet" href="assets/styles.css?v=1.0.17">
+  <link rel="stylesheet" href="assets/tour.css?v=1.0.17">
+  <link rel="stylesheet" href="assets/header-fix.css?v=1.0.17">
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
-  <link rel="manifest" href="manifest.webmanifest?v=1.0.16">
+  <link rel="manifest" href="manifest.webmanifest?v=1.0.17">
   <meta name="theme-color" content="#0b1220">
 </head>
 
@@ -367,28 +367,28 @@
   </div>
 
   <dialog id="dialogoCliente" class="client-dialog" aria-labelledby="tituloCliente">
-    <form id="formCliente" autocomplete="off">
+    <form id="formCliente" autocomplete="off" novalidate>
       <h2 id="tituloCliente">Datos del cliente</h2>
-      <p>Completá los datos para emitir el presupuesto.</p>
+      <p>Completá los datos del cliente si corresponde. Todos son opcionales.</p>
       <div class="client-grid">
-        <label class="field"><span>Nombre o razón social *</span><input name="cliente" type="text" maxlength="180" required></label>
-<label class="field"><span>CUIT / CUIL / DNI *</span><input name="identificacion" type="text" maxlength="180" required></label>
+        <label class="field"><span>Nombre o razón social</span><input name="cliente" type="text" maxlength="180"></label>
+<label class="field"><span>CUIT / CUIL / DNI</span><input name="identificacion" type="text" maxlength="180"></label>
 <label class="field"><span>Domicilio</span><input name="domicilio" type="text" maxlength="180" ></label>
 <label class="field"><span>Localidad</span><input name="localidad" type="text" maxlength="180" ></label>
 <label class="field"><span>Teléfono</span><input name="telefono" type="tel" maxlength="180" ></label>
 <label class="field"><span>Correo electrónico</span><input name="email" type="email" maxlength="180" ></label>
 <label class="field"><span>N.º de presupuesto</span><input name="numero" type="text" maxlength="180" ></label>
-        <label class="field"><span>Fecha de emisión</span><input name="fecha" type="date" required readonly></label>
+        <label class="field"><span>Fecha de emisión</span><input name="fecha" type="date" readonly></label>
         <label class="field"><span>Tamaño de texto para impresión</span><select name="fuente"><option value="12">12 pt</option><option value="11">11 pt</option><option value="10" selected>10 pt</option><option value="9">9 pt</option><option value="8">8 pt</option></select></label>
       </div>
       <div class="actions"><button id="cancelarCliente" class="btn btn-soft" type="button">Cancelar</button><button class="btn btn-primary" type="submit">Imprimir / Guardar PDF</button></div>
     </form>
   </dialog>
-  <script src="assets/data.js?v=1.0.16"></script>
-  <script src="assets/app.js?v=1.0.16"></script>
-  <script src="assets/tour.js?v=1.0.16"></script>
-  <script src="assets/tema.js?v=1.0.16"></script>
-  <script src="assets/pwa.js?v=1.0.16"></script>
-  <script type="module" src="assets/visitantes.js?v=1.0.16"></script>
+  <script src="assets/data.js?v=1.0.17"></script>
+  <script src="assets/app.js?v=1.0.17"></script>
+  <script src="assets/tour.js?v=1.0.17"></script>
+  <script src="assets/tema.js?v=1.0.17"></script>
+  <script src="assets/pwa.js?v=1.0.17"></script>
+  <script type="module" src="assets/visitantes.js?v=1.0.17"></script>
 </body>
 </html>
