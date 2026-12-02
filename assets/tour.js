@@ -43,10 +43,22 @@ const tourSteps = [
       "En este sector se muestran los análisis agregados, las cantidades y el total estimado."
   },
   {
-    selector: ".actions",
-    titulo: "Exportar o imprimir",
+    selector: "#exportarCsv",
+    titulo: "Exportar CSV",
     texto:
-      "Podés descargar el presupuesto en formato CSV o imprimirlo con el encabezado correspondiente."
+      "Descargá el detalle de los análisis, cantidades e importes en formato CSV, compatible con Excel. No incluye los datos personales del cliente."
+  },
+  {
+    selector: "#imprimir",
+    titulo: "Datos del cliente (opcionales)",
+    texto:
+      "Agregá al menos un análisis, seleccioná el laboratorio y presioná Imprimir. Se abrirá un formulario para ingresar nombre o razón social, CUIT/CUIL/DNI, domicilio, localidad, teléfono, correo y número de presupuesto. Podés dejar todos estos datos vacíos."
+  },
+  {
+    selector: "#imprimir",
+    titulo: "Ajustar e imprimir el presupuesto",
+    texto:
+      "En el mismo formulario elegí el tamaño de letra (8 a 12 puntos; 10 por defecto). La fecha de emisión es automática. Presioná Imprimir / Guardar PDF para abrir la vista de impresión del navegador. Solo se muestran los datos del cliente que completaste."
   }
 ];
 
@@ -227,7 +239,9 @@ function mostrarPasoActual() {
     inline: "nearest"
   });
 
+  const indiceMostrado = tourIndex;
   window.setTimeout(() => {
+    if (!tourBox?.classList.contains("active") || tourIndex !== indiceMostrado) return;
     tourStepNumber.textContent =
       `Paso ${tourIndex + 1} de ${tourSteps.length}`;
 
@@ -265,7 +279,9 @@ function mostrarPasoAnterior() {
     return;
   }
 
-  tourIndex--;
+  do {
+    tourIndex--;
+  } while (tourIndex > 0 && tourSteps[tourIndex].opcional && !buscarElementoPaso(tourSteps[tourIndex]));
   mostrarPasoActual();
 }
 
