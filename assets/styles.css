@@ -1541,3 +1541,23 @@ body.tema-claro .muted,
 body.tema-claro .budget-meta {
   color: #53657c;
 }
+
+/* Datos del cliente y escala de impresión */
+.client-dialog{width:min(600px,calc(100% - 24px));max-height:90vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:24px;box-sizing:border-box;}
+.client-dialog::backdrop{background:rgba(0,0,0,.65)}
+.client-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0;}
+.client-grid .field input,.client-grid .field select{width:100%;box-sizing:border-box;min-width:0;}
+.print-client-data{display:none;}
+@media(max-width:520px){.client-grid{grid-template-columns:1fr;}.client-dialog{padding:16px;}}
+@media print{
+.client-dialog{display:none!important;}
+.budget-card{font-size:var(--budget-print-font,10pt)!important;position:static!important;}
+.app-shell,.side-column{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;}
+.print-client-data{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:0 0 12px;padding:8px 0;border-bottom:1px solid #aaa;color:#111!important;overflow-wrap:anywhere;break-inside:avoid;}
+.budget-meta,.print-budget-validity,.budget-top strong,.print-quantity-only{font-size:var(--budget-print-font,10pt)!important;}
+.budget-item{padding:6px!important;margin-bottom:5px!important;}
+.budget-top{margin-bottom:3px!important;}
+.print-quantity-only{margin-top:3px!important;}
+.print-budget-header h1{white-space:normal!important;font-size:calc(var(--budget-print-font,10pt) * 1.5)!important;}
+.total-box strong{font-size:calc(var(--budget-print-font,10pt) * 1.5)!important;}
+}
