@@ -1,22 +1,22 @@
-const APP_VERSION = "1.0.15";
+const APP_VERSION = "1.0.16";
 const CACHE_NAME = `aranceles-${APP_VERSION}`;
 
 const ARCHIVOS_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=1.0.15",
+  "./manifest.webmanifest?v=1.0.16",
 
-  "./assets/styles.css?v=1.0.15",
-  "./assets/tour.css?v=1.0.15",
-  "./assets/header-fix.css?v=1.0.15",
+  "./assets/styles.css?v=1.0.16",
+  "./assets/tour.css?v=1.0.16",
+  "./assets/header-fix.css?v=1.0.16",
 
-  "./assets/data.js?v=1.0.15",
-  "./assets/app.js?v=1.0.15",
-  "./assets/busqueda-analisis.js?v=1.0.15",
-  "./assets/tour.js?v=1.0.15",
-  "./assets/tema.js?v=1.0.15",
-  "./assets/pwa.js?v=1.0.15",
-  "./assets/visitantes.js?v=1.0.15",
+  "./assets/data.js?v=1.0.16",
+  "./assets/app.js?v=1.0.16",
+  "./assets/busqueda-analisis.js?v=1.0.16",
+  "./assets/tour.js?v=1.0.16",
+  "./assets/tema.js?v=1.0.16",
+  "./assets/pwa.js?v=1.0.16",
+  "./assets/visitantes.js?v=1.0.16",
 
   "./assets/logo-rionegro.jpg",
   "./assets/favicon.ico",
