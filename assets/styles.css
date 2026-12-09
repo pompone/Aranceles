@@ -1577,3 +1577,104 @@ body.tema-claro .budget-meta {
 .print-budget-header h1{white-space:normal!important;font-size:calc(var(--budget-print-font,10pt) * 1.5)!important;}
 .total-box strong{font-size:calc(var(--budget-print-font,10pt) * 1.5)!important;}
 }
+
+/* Tabla compacta exclusiva para impresión */
+.print-budget-table {
+  display: none;
+}
+
+@media print {
+  .budget-item {
+    display: none !important;
+  }
+
+  .print-budget-table {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+
+  .print-budget-table table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    color: #111111 !important;
+    font-size: var(--budget-print-font, 10pt) !important;
+  }
+
+  .print-budget-table col.print-col-code {
+    width: 10%;
+  }
+
+  .print-budget-table col.print-col-analysis {
+    width: 43%;
+  }
+
+  .print-budget-table col.print-col-quantity {
+    width: 9%;
+  }
+
+  .print-budget-table col.print-col-price {
+    width: 18%;
+  }
+
+  .print-budget-table col.print-col-subtotal {
+    width: 20%;
+  }
+
+  .print-budget-table th,
+  .print-budget-table td {
+    visibility: visible !important;
+    padding: 6px 7px !important;
+    border: 1px solid #b8bec7 !important;
+    vertical-align: top !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .print-budget-table th {
+    background: #e8edf3 !important;
+    color: #111111 !important;
+    font-size: calc(var(--budget-print-font, 10pt) * 0.9) !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-budget-table tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-budget-table .print-code {
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+
+  .print-budget-table .print-analysis strong {
+    display: block !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-budget-table .print-analysis small {
+    display: block !important;
+    margin-top: 3px !important;
+    color: #444444 !important;
+    font-size: calc(var(--budget-print-font, 10pt) * 0.88) !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-budget-table .print-number {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  .print-budget-table .print-quantity {
+    text-align: center !important;
+  }
+
+  .print-budget-table .print-subtotal {
+    font-weight: 700 !important;
+  }
+}
