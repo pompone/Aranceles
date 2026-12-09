@@ -1,4 +1,4 @@
-const APP_VERSION = "1.0.20";
+const APP_VERSION = "1.0.21";
 const CACHE_NAME = `aranceles-${APP_VERSION}`;
 
 const ARCHIVOS_CACHE = [
@@ -6,7 +6,7 @@ const ARCHIVOS_CACHE = [
   "./index.html",
   "./manifest.webmanifest?v=1.0.18",
 
-  "./assets/styles.css?v=1.0.20",
+  "./assets/styles.css?v=1.0.21",
   "./assets/tour.css?v=1.0.18",
   "./assets/header-fix.css?v=1.0.18",
 
