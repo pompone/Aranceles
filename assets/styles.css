@@ -342,6 +342,22 @@ select:focus {
   gap: 12px;
 }
 
+.visitas-mes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.visitas-mes strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .note {
   color: var(--muted);
   font-size: 13px;
