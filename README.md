@@ -1,5 +1,33 @@
 # Piloto de aranceles de laboratorio
 
+## Visitas mensuales
+
+El recuadro «Valores del mes» muestra un total de visitas por mes calendario
+de Argentina. Cuenta una visita por sesión de pestaña y mes. Actualiza el
+total al entrar o volver a la página. Empieza a contar desde la activación.
+
+En Firebase, proyecto **aranceles-visitantes**, abrir **Realtime Database →
+Reglas**. Incorporar el siguiente bloque como una entrada dentro del objeto
+`rules` existente y publicar las reglas. Conservar `presence` y las demás
+entradas actuales:
+
+```json
+{
+  "visitasMensuales": {
+    "aranceles": {
+      "$mes": {
+        ".read": "$mes.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/)",
+        ".write": "$mes.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/) && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.isNumber() && newData.val() === data.val() + 1))"
+      }
+    }
+  }
+}
+```
+
+La página solo guarda un número agregado. Como el formulario es público, los
+totales son orientativos. Estas reglas limitan cada escritura a sumar una
+visita si las reglas de las rutas superiores no conceden acceso más amplio.
+
 ## Qué prueba esta versión
 
 - Catálogo completo de análisis/servicios tomado de los Excel.
