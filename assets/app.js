@@ -1242,7 +1242,59 @@ function renderPresupuesto() {
     return;
   }
 
-  cont.innerHTML =
+  const filasImpresion =
+    state.presupuesto
+      .map((item) => {
+        const precioUnitario =
+          subtotalItem(item, 1);
+        const subtotal =
+          subtotalItem(
+            item,
+            item.cantidad
+          );
+
+        return `
+          <tr>
+            <td class="print-code">
+              ${escapeHtml(item.codigo)}
+            </td>
+
+            <td class="print-analysis">
+              <strong>
+                ${escapeHtml(item.descripcion)}
+              </strong>
+
+              <small>
+                ${item.unidades}
+                ${escapeHtml(item.tipoUnidad)}
+                ×
+                ${money.format(
+                  valorUnidad(
+                    item.tipoUnidad
+                  )
+                )}
+              </small>
+            </td>
+
+            <td class="print-number print-quantity">
+              ${item.cantidad}
+            </td>
+
+            <td class="print-number">
+              ${money.format(
+                precioUnitario
+              )}
+            </td>
+
+            <td class="print-number print-subtotal">
+              ${money.format(subtotal)}
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+  const tarjetasPresupuesto =
     state.presupuesto
       .map((item, idx) => {
         const subtotal =
@@ -1311,6 +1363,39 @@ function renderPresupuesto() {
         `;
       })
       .join("");
+
+  cont.innerHTML = `
+    <div
+      class="print-budget-table"
+      aria-hidden="true"
+    >
+      <table>
+        <colgroup>
+          <col class="print-col-code">
+          <col class="print-col-analysis">
+          <col class="print-col-quantity">
+          <col class="print-col-price">
+          <col class="print-col-subtotal">
+        </colgroup>
+
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Análisis / referencia</th>
+            <th class="print-number">Cant.</th>
+            <th class="print-number">Precio unitario</th>
+            <th class="print-number">Subtotal</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${filasImpresion}
+        </tbody>
+      </table>
+    </div>
+
+    ${tarjetasPresupuesto}
+  `;
 
   const total =
     state.presupuesto.reduce(
