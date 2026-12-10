@@ -665,8 +665,9 @@ function cerrarAvisoLaboratorio() {
     "hidden"
   );
 
-  $("laboratorioSeleccionado")
-    ?.focus();
+  const selector = $("laboratorioSeleccionado");
+  if (selector?.value === "Otros") $("uresaSeleccionada")?.focus();
+  else selector?.focus();
 }
 
 function mostrarAvisoPresupuestoVacio() {
@@ -751,7 +752,21 @@ function actualizarVigenciaPresupuesto() {
     `Presupuesto válido hasta el ${ultimoDia} de ${mes} de ${anio}`;
 }
 
+function destinoPresupuestoValido() {
+  const destino = $("laboratorioSeleccionado")?.value;
+  return Boolean(destino && (destino !== "Otros" || $("uresaSeleccionada")?.value));
+}
+
+function actualizarSelectorUresa() {
+  const otros = $("laboratorioSeleccionado").value === "Otros";
+  $("campoUresa").style.display = otros ? "" : "none";
+  $("uresaSeleccionada").disabled = !otros;
+  if (!otros) $("uresaSeleccionada").value = "";
+}
+
 function init() {
+  $("laboratorioSeleccionado").addEventListener("change", actualizarSelectorUresa);
+  actualizarSelectorUresa();
   const cerrarAvisoBtn =
     $("cerrarAvisoAranceles");
 
@@ -879,7 +894,7 @@ $("imprimir").addEventListener("click", () => {
   const selectorLaboratorio = $("laboratorioSeleccionado");
   const laboratorio = selectorLaboratorio?.value || "";
 
-  if (!laboratorio) {
+  if (!destinoPresupuestoValido()) {
     mostrarAvisoLaboratorio();
     return;
   }
@@ -892,7 +907,7 @@ $("imprimir").addEventListener("click", () => {
     if (tituloImpresion) {
       if (laboratorio === "Otros") {
         tituloImpresion.textContent =
-          "Presupuesto Salud Ambiental Provincia de Río Negro";
+          `Presupuesto: Salud Ambiental - URESA ${$("uresaSeleccionada").value}`;
       } else {
         tituloImpresion.textContent =
           `Presupuesto: Laboratorio Regional de Salud Ambiental ${laboratorio}`;
@@ -913,7 +928,7 @@ $("formCliente").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const datos = new FormData(form);
-  if (!state.presupuesto.length || !$("laboratorioSeleccionado").value) {
+  if (!state.presupuesto.length || !destinoPresupuestoValido()) {
     $("dialogoCliente").close();
     return;
   }
@@ -1458,7 +1473,7 @@ function exportarCSV() {
     $("laboratorioSeleccionado")
       ?.value || "";
 
-  if (!laboratorio) {
+  if (!destinoPresupuestoValido()) {
     mostrarAvisoLaboratorio();
 
     return;
