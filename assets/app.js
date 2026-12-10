@@ -1554,7 +1554,7 @@ function exportarCSV() {
 
   const blob =
     new Blob(
-      [csv],
+      ["\uFEFF", csv],
       {
         type:
           "text/csv;charset=utf-8"
