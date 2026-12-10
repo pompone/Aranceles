@@ -907,7 +907,7 @@ $("imprimir").addEventListener("click", () => {
     if (tituloImpresion) {
       if (laboratorio === "Otros") {
         tituloImpresion.textContent =
-          `Presupuesto: Salud Ambiental - URESA ${$("uresaSeleccionada").value}`;
+          `Presupuesto Salud Ambiental - URESA ${$("uresaSeleccionada").value}`;
       } else {
         tituloImpresion.textContent =
           `Presupuesto: Laboratorio Regional de Salud Ambiental ${laboratorio}`;
