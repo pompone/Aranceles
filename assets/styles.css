@@ -1648,7 +1648,7 @@ body.tema-claro .budget-meta {
 
   .print-budget-table .print-code {
     font-weight: 700 !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
   }
 
   .print-budget-table .print-analysis strong {
