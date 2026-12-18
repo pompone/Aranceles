@@ -1500,6 +1500,19 @@ function exportarCSV() {
     return;
   }
 
+  // CSV para Excel con configuración regional de Argentina:
+  // coma decimal, sin separadores de miles ni residuos de coma flotante.
+  const numeroCsv = new Intl.NumberFormat("es-AR", {
+    useGrouping: false,
+    maximumFractionDigits: 20
+  });
+
+  const importeCsv = new Intl.NumberFormat("es-AR", {
+    useGrouping: false,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
   const rows = [
     [
       "Codigo",
@@ -1520,15 +1533,10 @@ function exportarCSV() {
         item.descripcion,
         item.anexo,
         item.tipoUnidad,
-        item.unidades,
+        numeroCsv.format(item.unidades),
         item.cantidad,
-        valorUnidad(
-          item.tipoUnidad
-        ),
-        subtotalItem(
-          item,
-          item.cantidad
-        )
+        numeroCsv.format(valorUnidad(item.tipoUnidad)),
+        importeCsv.format(subtotalItem(item, item.cantidad))
       ]);
     }
   );
@@ -1555,7 +1563,7 @@ function exportarCSV() {
     "",
     "",
     "",
-    total
+    importeCsv.format(total)
   ]);
 
   const csv =
