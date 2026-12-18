@@ -6,7 +6,7 @@
 
   <title>Buscador de análisis por código</title>
 
-  <link rel="stylesheet" href="assets/styles.css?v=1.0.23">
+  <link rel="stylesheet" href="assets/styles.css?v=1.0.24">
   <link rel="stylesheet" href="assets/tour.css?v=1.0.19">
   <link rel="stylesheet" href="assets/header-fix.css?v=1.0.18">
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -218,13 +218,10 @@
             <h2>Presupuesto</h2>
           </div>
 
-          <button
-            id="vaciarPresupuesto"
-            class="btn btn-soft danger"
-            type="button"
-          >
-            Vaciar
-          </button>
+          <div class="budget-header-actions">
+            <button id="abrirPlantillas" class="btn btn-outline" type="button" aria-haspopup="dialog">Plantillas</button>
+            <button id="vaciarPresupuesto" class="btn btn-soft danger" type="button">Vaciar</button>
+          </div>
         </div>
 
         <label class="field laboratory-field">
@@ -384,6 +381,45 @@
     </div>
   </div>
 
+  <dialog id="dialogoPlantillas" class="client-dialog plantillas-dialog" aria-labelledby="tituloPlantillas">
+    <div class="plantillas-header">
+      <h2 id="tituloPlantillas">Mis plantillas</h2>
+      <button id="cerrarPlantillas" type="button" class="btn btn-soft" aria-label="Cerrar plantillas">×</button>
+    </div>
+    <p class="plantillas-intro">Guardá tus análisis frecuentes. Los precios se calculan con los aranceles vigentes.</p>
+    <section class="plantillas-seccion">
+      <label class="field">
+        <span>Plantillas guardadas</span>
+        <select id="seleccionarPlantilla"><option value="">Todavía no hay plantillas guardadas</option></select>
+      </label>
+      <ul id="detallePlantilla" class="plantillas-detalle" hidden aria-label="Análisis de la plantilla"></ul>
+      <div class="plantillas-acciones">
+        <button id="cargarPlantilla" class="btn btn-primary" type="button" disabled>Cargar plantilla</button>
+        <button id="eliminarPlantilla" class="btn btn-outline plantillas-peligro" type="button" disabled>Eliminar</button>
+      </div>
+    </section>
+    <section class="plantillas-seccion">
+      <h3>Guardar presupuesto actual</h3>
+      <p id="sinPresupuestoPlantilla" class="muted small" hidden>Agregá al menos un análisis para crear una plantilla.</p>
+      <form id="formGuardarPlantilla" autocomplete="off">
+        <label class="field">
+          <span>Nombre de la plantilla</span>
+          <input id="nombrePlantilla" type="text" placeholder="Ej.: Agua potable" maxlength="70" required>
+        </label>
+        <button id="guardarPlantilla" class="btn btn-primary" type="submit">Guardar como plantilla</button>
+      </form>
+    </section>
+    <div id="confirmacionPlantillas" class="plantillas-confirmacion" hidden>
+      <p id="textoConfirmacionPlantilla"></p>
+      <div class="plantillas-acciones">
+        <button id="cancelarConfirmacionPlantilla" class="btn btn-soft" type="button">Cancelar</button>
+        <button id="confirmarPlantilla" class="btn btn-primary" type="button">Confirmar</button>
+      </div>
+    </div>
+    <p id="mensajePlantillas" class="plantillas-mensaje" role="status" aria-live="polite" hidden></p>
+    <p class="plantillas-local muted small">Se guardan solo en este navegador. No incluyen datos del cliente ni importes.</p>
+  </dialog>
+
   <dialog id="avisoCantidad" class="client-dialog" style="max-width:420px" aria-labelledby="tituloAvisoCantidad" aria-describedby="mensajeAvisoCantidad">
     <form method="dialog">
       <h2 id="tituloAvisoCantidad">⚠️ Cantidad inválida</h2>
@@ -414,7 +450,8 @@
   </dialog>
   <script src="assets/data.js?v=1.0.18"></script>
   <script src="assets/app.js?v=1.0.26"></script>
-  <script src="assets/tour.js?v=1.0.19"></script>
+  <script src="assets/plantillas.js?v=1.0.0"></script>
+  <script src="assets/tour.js?v=1.0.20"></script>
   <script src="assets/tema.js?v=1.0.18"></script>
   <script src="assets/pwa.js?v=1.0.18"></script>
   <script type="module" src="assets/visitantes.js?v=1.0.19"></script>
