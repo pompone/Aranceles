@@ -1765,3 +1765,31 @@ body.tema-claro .budget-meta {
     line-height: 1.15 !important;
   }
 }
+
+/* Plantillas de presupuesto */
+.budget-header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.budget-header-actions .btn { width: auto; padding: 10px 12px; }
+.plantillas-dialog { width: min(540px, calc(100% - 24px)); }
+.plantillas-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.plantillas-header h2 { margin: 0; }
+.plantillas-header .btn { font-size: 22px; line-height: 1; padding: 8px 12px; }
+.plantillas-intro { color: var(--muted); line-height: 1.5; margin: 10px 0 18px; }
+.plantillas-seccion { border-top: 1px solid var(--line); padding: 16px 0; }
+.plantillas-seccion h3 { font-size: 15px; margin: 0 0 12px; }
+.plantillas-detalle { list-style: none; margin: 12px 0 0; padding: 0; max-height: 180px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.plantillas-detalle li { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; font-size: 13px; padding: 10px 12px; }
+.plantillas-detalle li + li { border-top: 1px solid var(--line); }
+.plantillas-detalle span { overflow-wrap: anywhere; }
+.plantillas-detalle strong { white-space: nowrap; }
+.plantillas-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.plantillas-acciones .btn { flex: 1 1 auto; }
+#formGuardarPlantilla { display: grid; gap: 10px; }
+.plantillas-confirmacion { border: 1px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.plantillas-confirmacion p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.plantillas-peligro { border: 1px solid var(--danger); color: var(--danger); background: var(--panel); }
+.plantillas-mensaje { border-radius: 12px; background: var(--panel2); padding: 10px; line-height: 1.5; color: var(--accent); overflow-wrap: anywhere; }
+.plantillas-mensaje.plantillas-error { color: var(--danger); }
+.plantillas-local { margin: 12px 0 0; }
+.plantillas-dialog button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+@media (max-width: 760px) { .budget-header-actions { justify-content: flex-start; } .budget-header-actions .btn { flex: 1 1 auto; } }
+@media print { .budget-header-actions, .plantillas-dialog { display: none !important; } }
