@@ -264,9 +264,20 @@ select:focus {
 
 .results-table {
   width: 100%;
-  border-collapse: collapse;
-  min-width: 920px;
+  min-width: 710px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
 }
+
+/* Las columnas cortas conservan su ancho; la descripción ocupa el resto. */
+.results-table th:nth-child(1) { width: 78px; }
+.results-table th:nth-child(3) { width: 62px; }
+.results-table th:nth-child(4) { width: 58px; }
+.results-table th:nth-child(5) { width: 49px; }
+.results-table th:nth-child(6) { width: 112px; }
+.results-table th:nth-child(7) { width: 70px; }
+.results-table th:nth-child(8) { width: 88px; }
 
 .results-table th {
   position: sticky;
@@ -274,16 +285,19 @@ select:focus {
   background: #13203a;
   color: #b6c5df;
   text-align: left;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 12px;
+  letter-spacing: 0.03em;
+  padding: 10px 8px;
+  z-index: 1;
 }
 
 .results-table td {
   border-top: 1px solid var(--line);
-  padding: 12px;
+  padding: 10px 8px;
   vertical-align: top;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .results-table tbody tr:hover {
@@ -293,11 +307,15 @@ select:focus {
 .code {
   font-weight: 900;
   color: #fff;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .description {
-  min-width: 320px;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .muted {
@@ -309,13 +327,15 @@ select:focus {
 }
 
 .price {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-weight: 900;
 }
 
 .qty {
-  width: 78px;
-  padding: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 6px;
   border-radius: 12px;
 }
 
@@ -325,9 +345,53 @@ select:focus {
   border: 0;
   border-radius: 12px;
   font-weight: 900;
-  padding: 10px 12px;
+  padding: 10px 6px;
+  width: 100%;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* En escritorio, se mantienen visibles las columnas de selección al desplazar.
+   En celulares se conserva el desplazamiento normal para no tapar el contenido. */
+@media (min-width: 761px) {
+  .results-table th:first-child,
+  .results-table td:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+
+  .results-table th:nth-child(7),
+  .results-table td:nth-child(7) {
+    position: sticky;
+    right: 88px;
+    z-index: 2;
+  }
+
+  .results-table th:last-child,
+  .results-table td:nth-child(8) {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+  }
+
+  .results-table td:first-child:not([colspan]),
+  .results-table td:nth-child(7),
+  .results-table td:nth-child(8) {
+    background: var(--panel);
+  }
+
+  .results-table tbody tr:hover td:first-child:not([colspan]),
+  .results-table tbody tr:hover td:nth-child(7),
+  .results-table tbody tr:hover td:nth-child(8) {
+    background: var(--panel2);
+  }
+
+  .results-table th:first-child,
+  .results-table th:nth-child(7),
+  .results-table th:last-child {
+    z-index: 3;
+  }
 }
 
 .empty {
@@ -697,7 +761,7 @@ select:focus {
   min-width: 0;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1270px) {
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -849,7 +913,7 @@ select:focus {
   }
 
   .results-table {
-    min-width: 850px;
+    min-width: 710px;
   }
 
   .values-grid {
