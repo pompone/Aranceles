@@ -1,4 +1,4 @@
-# Piloto de aranceles de laboratorio
+# Aranceles de laboratorio — Salud Ambiental
 
 ## Visitas mensuales
 
@@ -28,84 +28,28 @@ La página solo guarda un número agregado. Como el formulario es público, los
 totales son orientativos. Estas reglas limitan cada escritura a sumar una
 visita si las reglas de las rutas superiores no conceden acceso más amplio.
 
-## Qué prueba esta versión
+## Funcionalidades
 
-- Catálogo completo de análisis/servicios tomado de los Excel.
-- Búsqueda por código del Excel.
-- Resultados filtrados con botón **Agregar**.
-- Presupuesto separado.
-- Cálculo automático con valores UA, UF, NAFTA y DOLAR.
-- Simulación de valores mensuales desde Google Drive / Google Sheets.
-- Impresión limpia: imprime solo los ítems agregados y el total del presupuesto.
+- Catálogo de análisis y servicios con búsqueda por código o descripción y filtro por anexo.
+- Presupuestos con cantidades enteras, cálculo automático y selección de destino.
+- Plantillas locales por navegador (solo análisis y cantidades, sin datos del cliente ni precios).
+- Exportación CSV con formato decimal argentino e impresión o PDF con datos opcionales del cliente.
+- Aplicación web progresiva (PWA), modo claro/oscuro y recorrido de ayuda.
 
-## Simulación de Drive
+## Valores mensuales y emisión
 
-La carpeta `data` incluye este archivo:
+La aplicación consulta el Google Sheet configurado en `assets/app.js`, mediante CSV y, si falla o es ambiguo, JSONP. La hoja debe permitir lectura pública y tener edición restringida a los responsables.
 
-```text
-data/valores-drive.csv
-```
+Formato recomendado: columnas `clave` y `valor`, con las claves UA, UF, GAVET, mes y anio. Los valores de las unidades deben ser números positivos; deben corresponder al mes y año vigentes en Argentina. Se recomienda usar celdas numéricas y evitar separadores de miles. La clave fuente es opcional.
 
-Tiene formato compatible con un Google Sheet publicado como CSV:
+Sin conexión, ante una respuesta incompleta, inválida o de otro mes/año, el catálogo y las plantillas siguen disponibles, pero los precios se ocultan y se bloquea la emisión (CSV e impresión/PDF). El botón Reintentar conexión permite consultar nuevamente la hoja. No se aplican precios de ejemplo ni períodos de gracia. El Service Worker no almacena respuestas de Google Sheets.
 
-```csv
-clave,valor
-mes,Julio
-anio,2026
-fechaVigencia,2026-07-01
-UA,1500
-UF,2200
-GAVET,860.50
-NAFTA,1280
-DOLAR,950
-fuente,CSV simulado como si viniera de Google Drive / Google Sheets
-```
+El archivo `data/valores-drive.csv` es exclusivamente una muestra histórica; no se utiliza como fuente de producción.
 
-En la pantalla, el campo de URL ya apunta a:
-
-```text
-data/valores-drive.csv
-```
-
-Para que el navegador pueda leer ese CSV local, lo más seguro es abrir la web con servidor local:
+## Desarrollo local
 
 ```bash
 python -m http.server 8000
 ```
 
-Luego entrar a:
-
-```text
-http://localhost:8000
-```
-
-Si abrís `index.html` con doble clic, algunos navegadores bloquean `fetch()` a archivos locales. Para ese caso, usá el botón **Subir CSV local** y elegí `data/valores-drive.csv`.
-
-## Cómo sería con Google Sheets real
-
-1. Crear una hoja con columnas `clave` y `valor`.
-2. Poner los valores del mes: UA, UF, NAFTA, DOLAR, etc.
-3. Publicar la hoja como CSV.
-4. Pegar la URL publicada en el campo **URL CSV / Google Sheet publicado**.
-5. Presionar **Cargar desde Drive/CSV**.
-
-La app actualiza los valores y recalcula los análisis que ya fueron agregados al presupuesto.
-
-## Lectura desde Google Sheets
-
-La pantalla ahora acepta el enlace normal del Google Sheet, por ejemplo:
-
-https://docs.google.com/spreadsheets/d/1gQmH3CKwISJKg4YUGKuEMgjG_HZRETM85JzdP7sNjjE/edit?usp=sharing
-
-Formato recomendado de la hoja:
-
-clave,valor
-UA,1445
-UF,2074
-NAFTA,1200
-DOLAR,900
-mes,Junio
-anio,2026
-fuente,Google Sheet de prueba
-
-El archivo debe estar compartido como “Cualquier persona con el enlace puede ver”.
+Abrir http://localhost:8000. Para emitir presupuestos se requiere una conexión con la fuente de valores vigente.

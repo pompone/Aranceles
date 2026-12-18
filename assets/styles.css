@@ -1793,3 +1793,19 @@ body.tema-claro .budget-meta {
 .plantillas-dialog button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 @media (max-width: 760px) { .budget-header-actions { justify-content: flex-start; } .budget-header-actions .btn { flex: 1 1 auto; } }
 @media print { .budget-header-actions, .plantillas-dialog { display: none !important; } }
+
+/* Emisión bloqueada hasta verificar el período y todos los aranceles. */
+.retry-values { width: 100%; margin-top: 8px; }
+.retry-values[hidden], .budget-emission-warning[hidden] { display: none !important; }
+.budget-emission-warning { margin: 8px 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
+.actions .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.print-blocked-message { display: none; }
+@media print {
+  .budget-emission-warning, .retry-values { display: none !important; }
+  html:not([data-aranceles-validos="true"]) .budget-card { display: none !important; }
+  html:not([data-aranceles-validos="true"]) .print-blocked-message {
+    display: block !important; visibility: visible !important;
+    position: absolute !important; top: 0; left: 0; width: 100%;
+    font: 14pt Arial, sans-serif; color: #111 !important;
+  }
+}

@@ -6,7 +6,7 @@
 
   <title>Buscador de análisis por código</title>
 
-  <link rel="stylesheet" href="assets/styles.css?v=1.0.24">
+  <link rel="stylesheet" href="assets/styles.css?v=1.0.25">
   <link rel="stylesheet" href="assets/tour.css?v=1.0.19">
   <link rel="stylesheet" href="assets/header-fix.css?v=1.0.18">
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
@@ -58,13 +58,13 @@
 
       <div class="header-card">
         <span>Catálogo</span>
-        <strong id="totalCatalogo">0</strong>
+        <strong id="totalCatalogo">—</strong>
         <small>ítems importados</small>
       </div>
 
       <div class="header-card">
         <span>Visitantes</span>
-        <strong id="visitantesActivos">0</strong>
+        <strong id="visitantesActivos">—</strong>
         <small>en línea ahora</small>
       </div>
     </div>
@@ -161,7 +161,7 @@
         <div class="section-title compact">
           <div>
             <span class="overline">Valores del mes</span>
-            <h2 id="periodoValores">Junio 2026</h2>
+            <h2 id="periodoValores">—</h2>
           </div>
         </div>
 
@@ -185,10 +185,11 @@
         <div class="source-status">
           <span class="overline">Fuente de valores</span>
 
-          <p id="estadoDrive" class="status status-loading">
+          <p id="estadoDrive" class="status status-loading" role="status" aria-live="polite">
             <span id="estadoDriveIcono" class="status-icon" aria-hidden="true">⏳</span>
             <span id="estadoDriveTexto">Cargando valores vigentes...</span>
           </p>
+          <button id="reintentarValores" class="btn btn-outline retry-values" type="button" hidden>Reintentar conexión</button>
         </div>
 
         <div class="visitas-mes">
@@ -266,9 +267,10 @@
           class="print-budget-validity"
         ></p>
 
+        <p id="avisoEmision" class="budget-emission-warning" role="status">Verificando aranceles. La emisión todavía no está disponible.</p>
         <div class="actions">
           <button
-            id="exportarCsv"
+            id="exportarCsv" disabled
             class="btn btn-primary"
             type="button"
           >
@@ -276,7 +278,7 @@
           </button>
 
           <button
-            id="imprimir"
+            id="imprimir" disabled
             class="btn btn-outline"
             type="button"
           >
@@ -300,13 +302,14 @@
     </p>
   </footer>
 
-  <div id="avisoAranceles" class="ajax-alert hidden">
+  <p class="print-blocked-message">No se puede imprimir el presupuesto: los aranceles vigentes no se han verificado.</p>
+
+  <div id="avisoAranceles" class="ajax-alert hidden" role="alert">
     <div class="ajax-alert-box">
-      <div class="spinner"></div>
 
       <div class="ajax-alert-content">
-        <strong>❌ Atención</strong>
-        <p>Los valores de Aranceles no han sido actualizados todavía.</p>
+        <strong>⚠️ Aranceles no verificados</strong>
+        <p>No se pudieron verificar los valores vigentes.</p>
 
         <button
           id="aceptarAvisoAranceles"
@@ -449,9 +452,9 @@
     </form>
   </dialog>
   <script src="assets/data.js?v=1.0.18"></script>
-  <script src="assets/app.js?v=1.0.28"></script>
+  <script src="assets/app.js?v=1.0.29"></script>
   <script src="assets/plantillas.js?v=1.0.0"></script>
-  <script src="assets/tour.js?v=1.0.20"></script>
+  <script src="assets/tour.js?v=1.0.21"></script>
   <script src="assets/tema.js?v=1.0.18"></script>
   <script src="assets/pwa.js?v=1.0.18"></script>
   <script type="module" src="assets/visitantes.js?v=1.0.19"></script>

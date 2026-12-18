@@ -1,7 +1,11 @@
 const GOOGLE_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/1gQmH3CKwISJKg4YUGKuEMgjG_HZRETM85JzdP7sNjjE/edit?usp=sharing";
 
-const MODO_PRUEBA_AVISO = false;
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const relojArgentina = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" });
+let valoresVerificados = false;
+let cargandoValores = false;
+let motivoBloqueo = "Cargando valores vigentes...";
 
 const state = {
   catalogo: Array.isArray(window.CATALOGO_INICIAL)
@@ -11,9 +15,7 @@ const state = {
       }))
     : [],
 
-  valores: {
-    ...(window.VALORES_INICIALES || {})
-  },
+  valores: {},
 
   presupuesto: []
 };
@@ -55,7 +57,7 @@ function normalizarCodigo(valor) {
 }
 
 function valorUnidad(tipo) {
-  return Number(state.valores[tipo] || 0);
+  return valoresVerificados ? state.valores[tipo] : NaN;
 }
 
 function subtotalItem(item, cantidad = 1) {
@@ -66,55 +68,93 @@ function subtotalItem(item, cantidad = 1) {
   );
 }
 
-function aplicarValores(
-  nuevosValores,
-  fuenteTexto = "Valores actualizados"
-) {
-  const camposNumericos = [
-    "UA",
-    "UF",
-    "GAVET",
-    "NAFTA",
-    "DOLAR"
-  ];
+function formatearImporte(valor) {
+  return valoresVerificados && Number.isFinite(valor) ? money.format(valor) : "—";
+}
 
-  camposNumericos.forEach((campo) => {
-    if (
-      nuevosValores[campo] !== undefined &&
-      nuevosValores[campo] !== ""
-    ) {
-      state.valores[campo] =
-        Number(
-          String(nuevosValores[campo]).replace(",", ".")
-        ) || 0;
-    }
-  });
+function fechaArgentina(hoy = new Date()) {
+  const p = Object.fromEntries(relojArgentina.formatToParts(hoy).filter(x => x.type !== "literal").map(x => [x.type, x.value]));
+  return { anio: Number(p.year), mes: Number(p.month), iso: `${p.year}-${p.month}-${p.day}` };
+}
 
-  [
-    "mes",
-    "anio",
-    "fechaVigencia",
-    "fuente"
-  ].forEach((campo) => {
-    if (
-      nuevosValores[campo] !== undefined &&
-      nuevosValores[campo] !== ""
-    ) {
-      state.valores[campo] = nuevosValores[campo];
-    }
-  });
+// Ante un separador ambiguo, el CSV no se acepta: se intenta JSONP con los números crudos.
+function parseNumeroArancel(valor) {
+  if (typeof valor === "number") return valor;
+  const s = String(valor ?? "").trim();
+  if (/^\d+$/.test(s)) return Number(s);
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(s)) return Number(s.replaceAll(".", "").replace(",", "."));
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(s)) return Number(s.replaceAll(",", ""));
+  if (/^\d{1,3}(\.\d{3}){2,}$/.test(s)) return Number(s.replaceAll(".", ""));
+  if (/^\d{1,3}(,\d{3}){2,}$/.test(s)) return Number(s.replaceAll(",", ""));
+  if (/^\d{1,3}[.,]\d{3}$/.test(s)) return NaN;
+  if (/^\d+[.,]\d+$/.test(s)) return Number(s.replace(",", "."));
+  return NaN;
+}
 
+function periodoVigente(valores, hoy = new Date()) {
+  const fecha = fechaArgentina(hoy);
+  return MESES.indexOf(normalizarMes(valores.mes)) === fecha.mes - 1 && Number(valores.anio) === fecha.anio;
+}
+
+function validarValoresAranceles(crudos, hoy = new Date()) {
+  const tipos = new Set(state.catalogo.map(item => item.tipoUnidad).filter(Boolean));
+  if (!tipos.size) throw new Error("No se pudo cargar el catálogo de análisis.");
+  const valores = {};
+  for (const tipo of tipos) {
+    const n = parseNumeroArancel(crudos[tipo]);
+    if (!Number.isFinite(n) || n <= 0) throw new Error(`El valor de ${tipo} falta, es inválido o tiene un formato ambiguo.`);
+    valores[tipo] = n;
+  }
+  const mes = normalizarMes(crudos.mes), anio = Number(crudos.anio);
+  if (!MESES.includes(mes) || !Number.isInteger(anio) || anio < 1900 || anio > 9999) throw new Error("La hoja no contiene un mes y año válidos.");
+  valores.mes = mes[0].toUpperCase() + mes.slice(1);
+  valores.anio = anio;
+  if (!periodoVigente(valores, hoy)) throw new Error(`La hoja contiene aranceles de ${valores.mes} ${anio}, no del mes actual.`);
+  if (crudos.fuente) valores.fuente = String(crudos.fuente);
+  if (crudos.fechaVigencia) valores.fechaVigencia = String(crudos.fechaVigencia);
+  return valores;
+}
+
+function actualizarDisponibilidadAranceles(ok, mensaje, tipo = ok ? "ok" : "error") {
+  valoresVerificados = ok;
+  motivoBloqueo = ok ? "" : mensaje;
+  document.documentElement.dataset.arancelesValidos = String(ok);
+  for (const id of ["imprimir", "exportarCsv"]) $(id).disabled = !ok;
+  $("reintentarValores").hidden = tipo !== "error";
+  $("reintentarValores").disabled = cargandoValores;
+  $("avisoEmision").hidden = ok;
+  $("avisoEmision").textContent = tipo === "loading" ? "Verificando aranceles. La emisión todavía no está disponible." : "No se puede imprimir ni exportar hasta verificar los valores vigentes.";
+  actualizarEstadoDrive(mensaje, tipo);
+}
+
+function bloquearAranceles(mensaje, tipo = "error") {
+  state.valores = {};
+  actualizarDisponibilidadAranceles(false, mensaje, tipo);
+  $("periodoValores").textContent = "—";
+  $("vigenciaPresupuestoImpresion").textContent = "";
   sincronizarInputsValores();
+  filtrarYRenderizar();
+  renderPresupuesto();
+}
 
-  const periodo =
-    `${state.valores.mes || ""} ${state.valores.anio || ""}`
-      .trim();
+function comprobarVigenciaAranceles() {
+  if (valoresVerificados && !periodoVigente(state.valores)) {
+    bloquearAranceles("Cambió el mes. Reintentá la conexión para cargar los nuevos aranceles.");
+  }
+  return valoresVerificados;
+}
 
-  $("periodoValores").textContent =
-    periodo || "Valores";
+function permitirEmision() {
+  if (comprobarVigenciaAranceles()) return true;
+  mostrarAvisoAranceles(motivoBloqueo);
+  return false;
+}
 
-  actualizarEstadoDrive(fuenteTexto, "ok");
-
+function aplicarValores(valores, fuenteTexto = "Valores actualizados") {
+  state.valores = valores;
+  actualizarDisponibilidadAranceles(true, fuenteTexto);
+  sincronizarInputsValores();
+  $("periodoValores").textContent = `${valores.mes} ${valores.anio}`;
   filtrarYRenderizar();
   renderPresupuesto();
 }
@@ -130,7 +170,7 @@ function sincronizarInputsValores() {
 
     if (input) {
       input.value =
-        state.valores[tipo] ?? 0;
+        state.valores[tipo] ?? "";
     }
   });
 }
@@ -314,9 +354,7 @@ function convertirTablaGoogleAValores(
           }
 
           return (
-            cell.f ??
-            cell.v ??
-            ""
+            typeof cell.v === "number" ? cell.v : (cell.v ?? cell.f ?? "")
           );
         }
       );
@@ -356,10 +394,7 @@ function convertirTablaGoogleAValores(
           row[claveIdx] || ""
         ).trim();
 
-      const valor =
-        String(
-          row[valorIdx] || ""
-        ).trim();
+      const valor = typeof row[valorIdx] === "number" ? row[valorIdx] : String(row[valorIdx] ?? "").trim();
 
       if (!clave) {
         return;
@@ -484,65 +519,35 @@ function cargarGoogleSheetPorJsonp(
 }
 
 async function cargarValoresDesdeDrive() {
-  const urlOriginal =
-    GOOGLE_SHEET_URL;
-
+  if (cargandoValores) return;
+  cargandoValores = true;
+  bloquearAranceles("Leyendo valores vigentes...", "loading");
   try {
-    actualizarEstadoDrive("Leyendo valores vigentes...", "loading");
-
     let valores;
-
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const csvUrl =
-        convertirUrlACsv(
-          urlOriginal
-        );
-
-      const response =
-        await fetch(csvUrl, {
-          cache: "no-store"
-        });
-
-      if (!response.ok) {
-        throw new Error(
-          `No se pudo leer CSV (${response.status}).`
-        );
+      const response = await fetch(convertirUrlACsv(GOOGLE_SHEET_URL), { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error(`No se pudo leer CSV (${response.status}).`);
+      valores = validarValoresAranceles(parseValoresCsv(await response.text()));
+    } catch (errorCsv) {
+      clearTimeout(timeout);
+      try {
+        valores = validarValoresAranceles(await cargarGoogleSheetPorJsonp(GOOGLE_SHEET_URL));
+      } catch (errorJsonp) {
+        console.warn("Lectura CSV:", errorCsv);
+        throw errorJsonp;
       }
-
-      const csv =
-        await response.text();
-
-      valores =
-        parseValoresCsv(csv);
-    } catch (_) {
-      valores =
-        await cargarGoogleSheetPorJsonp(
-          urlOriginal
-        );
+    } finally {
+      clearTimeout(timeout);
     }
-
-    aplicarValores(
-      valores,
-
-      `Valores vigentes cargados correctamente${
-        valores.fuente
-          ? " - " +
-            valores.fuente
-          : ""
-      }.`
-    );
-
-    verificarActualizacionAranceles();
+    aplicarValores(valores, "Valores vigentes cargados correctamente" + (valores.fuente ? " - " + valores.fuente : "") + ".");
   } catch (error) {
     console.error(error);
-
-    actualizarEstadoDrive(
-      "No se pudo leer Google Sheet. Se usan los valores cargados por defecto.",
-      "error"
-      );
-
-    sincronizarInputsValores();
-    renderPresupuesto();
+    bloquearAranceles(`No se pudieron verificar los aranceles. ${error.message}`);
+  } finally {
+    cargandoValores = false;
+    $("reintentarValores").disabled = false;
   }
 }
 
@@ -557,74 +562,11 @@ function normalizarMes(valor) {
     .toLowerCase();
 }
 
-function nombreMesActual() {
-  const meses = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre"
-  ];
-
-  const hoy =
-    new Date();
-
-  return meses[
-    hoy.getMonth()
-  ];
-}
-
-function verificarActualizacionAranceles() {
-  const hoy =
-    new Date();
-
-  const diaActual =
-    hoy.getDate();
-
-  const mesActual =
-    normalizarMes(
-      nombreMesActual()
-    );
-
-  const mesLeido =
-    normalizarMes(
-      state.valores.mes
-    );
-
-  const estaEnPrimerosDias =
-    MODO_PRUEBA_AVISO ||
-    diaActual < 5;
-
-  const mesNoActualizado =
-    mesLeido &&
-    mesLeido !== mesActual;
-
-  if (
-    estaEnPrimerosDias &&
-    mesNoActualizado
-  ) {
-    mostrarAvisoAranceles();
-  }
-}
-
-function mostrarAvisoAranceles() {
-  const aviso =
-    $("avisoAranceles");
-
-  if (!aviso) {
-    return;
-  }
-
-  aviso.classList.remove(
-    "hidden"
-  );
+function mostrarAvisoAranceles(mensaje = motivoBloqueo) {
+  const aviso = $("avisoAranceles");
+  if (!aviso) return;
+  aviso.querySelector("p").textContent = mensaje + " No se puede imprimir ni exportar.";
+  aviso.classList.remove("hidden");
 }
 
 function cerrarAvisoAranceles() {
@@ -707,28 +649,8 @@ function actualizarVigenciaPresupuesto() {
     return;
   }
 
-  const meses = [
-    "enero",
-    "febrero",
-    "marzo",
-    "abril",
-    "mayo",
-    "junio",
-    "julio",
-    "agosto",
-    "septiembre",
-    "octubre",
-    "noviembre",
-    "diciembre"
-  ];
-
-  const mes =
-    normalizarMes(
-      state.valores.mes
-    );
-
-  const indiceMes =
-    meses.indexOf(mes);
+  const mes = normalizarMes(state.valores.mes);
+  const indiceMes = MESES.indexOf(mes);
 
   const anio =
     Number(state.valores.anio);
@@ -765,6 +687,13 @@ function actualizarSelectorUresa() {
 }
 
 function init() {
+  $("reintentarValores").addEventListener("click", cargarValoresDesdeDrive);
+  window.addEventListener("focus", comprobarVigenciaAranceles);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) comprobarVigenciaAranceles(); });
+  setInterval(comprobarVigenciaAranceles, 60000);
+  window.addEventListener("beforeprint", () => {
+    if (comprobarVigenciaAranceles()) actualizarVigenciaPresupuesto();
+  });
   $("laboratorioSeleccionado").addEventListener("change", actualizarSelectorUresa);
   actualizarSelectorUresa();
   const cerrarAvisoBtn =
@@ -818,10 +747,7 @@ function init() {
   $("totalCatalogo").textContent =
     state.catalogo.length;
 
-  $("periodoValores").textContent =
-    `${state.valores.mes || ""} ${state.valores.anio || ""}`
-      .trim() ||
-    "Valores";
+  $("periodoValores").textContent = "—";
 
   sincronizarInputsValores();
 
@@ -886,6 +812,7 @@ function init() {
 
   
 $("imprimir").addEventListener("click", () => {
+  if (!permitirEmision()) return;
   if (!state.presupuesto.length) {
     mostrarAvisoPresupuestoVacio();
     return;
@@ -918,15 +845,20 @@ $("imprimir").addEventListener("click", () => {
 
   const dialogo = $("dialogoCliente");
   const formulario = $("formCliente");
-  const ahora = new Date();
-  formulario.elements.fecha.value = [ahora.getFullYear(), String(ahora.getMonth()+1).padStart(2,"0"), String(ahora.getDate()).padStart(2,"0")].join("-");
+  formulario.elements.fecha.value = fechaArgentina().iso;
   dialogo.showModal();
 });
 
 $("cancelarCliente").addEventListener("click", () => $("dialogoCliente").close());
 $("formCliente").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!permitirEmision()) {
+    $("dialogoCliente").close();
+    return;
+  }
   const form = event.currentTarget;
+  form.elements.fecha.value = fechaArgentina().iso;
+  actualizarVigenciaPresupuesto();
   const datos = new FormData(form);
   if (!state.presupuesto.length || !destinoPresupuestoValido()) {
     $("dialogoCliente").close();
@@ -970,11 +902,12 @@ function filtrarYRenderizar() {
 
   const q =
     normalizarCodigo(texto);
+  const qTexto = normalizarMes(texto);
 
   const anexo =
     $("filtroAnexo").value;
 
-  if (!q) {
+  if (!qTexto) {
     renderResultados([], {
       estado: "inicial"
     });
@@ -986,15 +919,15 @@ function filtrarYRenderizar() {
     state.catalogo.filter(
       (item) => {
         const matchCodigo =
-          item.codigoNormalizado
-            .includes(q);
+          Boolean(q) && item.codigoNormalizado.includes(q);
+        const matchDescripcion = normalizarMes(item.descripcion).includes(qTexto);
 
         const matchAnexo =
           anexo === "TODOS" ||
           item.anexo === anexo;
 
         return (
-          matchCodigo &&
+          (matchCodigo || matchDescripcion) &&
           matchAnexo
         );
       }
@@ -1167,7 +1100,7 @@ function renderResultados(
             </td>
 
             <td class="price">
-              ${money.format(precio)}
+              ${formatearImporte(precio)}
             </td>
 
             <td>
@@ -1279,7 +1212,7 @@ function renderPresupuesto() {
 
     $("totalPresupuesto")
       .textContent =
-      money.format(0);
+      formatearImporte(0);
 
     return;
   }
@@ -1312,13 +1245,13 @@ function renderPresupuesto() {
             </td>
 
             <td class="print-number">
-              ${money.format(
+              ${formatearImporte(
                 precioUnitario
               )}
             </td>
 
             <td class="print-number print-subtotal">
-              ${money.format(subtotal)}
+              ${formatearImporte(subtotal)}
             </td>
           </tr>
         `;
@@ -1342,7 +1275,7 @@ function renderPresupuesto() {
               </strong>
 
               <strong>
-                ${money.format(subtotal)}
+                ${formatearImporte(subtotal)}
               </strong>
             </div>
 
@@ -1357,7 +1290,7 @@ function renderPresupuesto() {
 
               ×
 
-              ${money.format(
+              ${formatearImporte(
                 valorUnidad(
                   item.tipoUnidad
                 )
@@ -1444,7 +1377,7 @@ function renderPresupuesto() {
 
   $("totalPresupuesto")
     .textContent =
-    money.format(total);
+    formatearImporte(total);
 }
 
 function cambiarCantidad(
@@ -1482,6 +1415,7 @@ window.quitarItem =
   quitarItem;
 
 function exportarCSV() {
+  if (!permitirEmision()) return;
   if (
     !state.presupuesto.length
   ) {
@@ -1489,10 +1423,6 @@ function exportarCSV() {
 
     return;
   }
-
-  const laboratorio =
-    $("laboratorioSeleccionado")
-      ?.value || "";
 
   if (!destinoPresupuestoValido()) {
     mostrarAvisoLaboratorio();

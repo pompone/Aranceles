@@ -3,7 +3,7 @@ const tourSteps = [
   { selector: "#filtroAnexo", titulo: "Filtrar por anexo", texto: "Después de escribir una búsqueda, podés limitar las coincidencias a análisis o servicios de fiscalización." },
   { selector: ".table-wrap", demo: "resultados", titulo: "Resultados de búsqueda", texto: "Acá aparecen las coincidencias, con su código, descripción, unidad y precio unitario." },
   { selector: ".add-btn", alternativa: ".table-wrap", demo: "resultados", titulo: "Agregar un análisis", texto: "Elegí la cantidad y presioná Agregar para incorporarlo al presupuesto." },
-  { selector: ".values-card", titulo: "Valores vigentes", texto: "La aplicación obtiene automáticamente los valores de UA, UF y GAVET desde Google Sheets." },
+  { selector: ".values-card", titulo: "Valores vigentes", texto: "La aplicación obtiene los valores de UA, UF y GAVET desde Google Sheets. Si no son del mes actual o no se pueden verificar, la impresión y exportación se bloquean hasta reintentar la conexión." },
   { selector: "#laboratorioSeleccionado", titulo: "Destino del presupuesto", texto: "Seleccioná el laboratorio o la opción Otros. En ese caso, indicá también la URESA correspondiente." },
   { selector: "#listaPresupuesto", alternativa: ".budget-card", demo: "presupuesto", titulo: "Presupuesto", texto: "Acá se muestran los análisis agregados. Podés ajustar sus cantidades o quitarlos. El total estimado se recalcula automáticamente." },
   { selector: "#abrirPlantillas", alternativa: ".budget-card", titulo: "Plantillas de análisis", texto: "Guardá los análisis y cantidades del presupuesto como una plantilla propia. Podés cargarla cuando quieras con los aranceles vigentes. Las plantillas se guardan únicamente en este navegador." },
