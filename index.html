@@ -384,6 +384,16 @@
     </div>
   </div>
 
+  <dialog id="avisoCantidad" class="client-dialog" style="max-width:420px" aria-labelledby="tituloAvisoCantidad" aria-describedby="mensajeAvisoCantidad">
+    <form method="dialog">
+      <h2 id="tituloAvisoCantidad">⚠️ Cantidad inválida</h2>
+      <p id="mensajeAvisoCantidad">La cantidad debe ser un número entero (sin decimales).</p>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" autofocus>Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dialogoCliente" class="client-dialog" aria-labelledby="tituloCliente">
     <form id="formCliente" autocomplete="off" novalidate>
       <h2 id="tituloCliente">Datos del cliente</h2>
@@ -403,7 +413,7 @@
     </form>
   </dialog>
   <script src="assets/data.js?v=1.0.18"></script>
-  <script src="assets/app.js?v=1.0.25"></script>
+  <script src="assets/app.js?v=1.0.26"></script>
   <script src="assets/tour.js?v=1.0.18"></script>
   <script src="assets/tema.js?v=1.0.18"></script>
   <script src="assets/pwa.js?v=1.0.18"></script>
