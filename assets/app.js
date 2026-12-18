@@ -1196,6 +1196,19 @@ function renderResultados(
       .join("");
 }
 
+// Conserva el mínimo de 1, pero rechaza cantidades fraccionarias mayores.
+function normalizarCantidad(valor) {
+  const numero = Number(valor || 1);
+  if (!Number.isFinite(numero)) return null;
+
+  const cantidad = Math.max(1, numero);
+  return Number.isSafeInteger(cantidad) ? cantidad : null;
+}
+
+function avisarCantidadInvalida() {
+  window.alert("La cantidad debe ser un número entero (sin decimales).");
+}
+
 function agregarItem(idInterno) {
   const item =
     state.catalogo.find(
@@ -1210,13 +1223,13 @@ function agregarItem(idInterno) {
   const input =
     $("qty-" + idInterno);
 
-  const cantidad =
-    Math.max(
-      1,
-      Number(
-        input?.value || 1
-      )
-    );
+  const cantidad = normalizarCantidad(input?.value);
+
+  if (cantidad === null) {
+    avisarCantidadInvalida();
+    input?.focus();
+    return;
+  }
 
   const existente =
     state.presupuesto.find(
@@ -1225,8 +1238,15 @@ function agregarItem(idInterno) {
     );
 
   if (existente) {
-    existente.cantidad +=
-      cantidad;
+    const nuevaCantidad = existente.cantidad + cantidad;
+
+    if (!Number.isSafeInteger(nuevaCantidad)) {
+      window.alert("La cantidad acumulada supera el límite permitido.");
+      input?.focus();
+      return;
+    }
+
+    existente.cantidad = nuevaCantidad;
   } else {
     state.presupuesto.push({
       ...item,
@@ -1362,7 +1382,7 @@ function renderPresupuesto() {
                   min="1"
                   step="1"
                   value="${item.cantidad}"
-                  onchange="cambiarCantidad(${idx}, this.value)"
+                  onchange="cambiarCantidad(${idx}, this)"
                 >
               </label>
 
@@ -1433,15 +1453,20 @@ function renderPresupuesto() {
 
 function cambiarCantidad(
   idx,
-  value
+  input
 ) {
-  state.presupuesto[idx]
-    .cantidad =
-    Math.max(
-      1,
-      Number(value || 1)
-    );
+  const item = state.presupuesto[idx];
+  if (!item) return;
 
+  const cantidad = normalizarCantidad(input.value);
+
+  if (cantidad === null) {
+    input.value = String(item.cantidad);
+    avisarCantidadInvalida();
+    return;
+  }
+
+  item.cantidad = cantidad;
   renderPresupuesto();
 }
 
