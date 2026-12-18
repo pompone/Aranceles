@@ -1305,17 +1305,6 @@ function renderPresupuesto() {
               <strong>
                 ${escapeHtml(item.descripcion)}
               </strong>
-
-              <small>
-                ${item.unidades}
-                ${escapeHtml(item.tipoUnidad)}
-                ×
-                ${money.format(
-                  valorUnidad(
-                    item.tipoUnidad
-                  )
-                )}
-              </small>
             </td>
 
             <td class="print-number print-quantity">
