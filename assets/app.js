@@ -1205,8 +1205,17 @@ function normalizarCantidad(valor) {
   return Number.isSafeInteger(cantidad) ? cantidad : null;
 }
 
-function avisarCantidadInvalida() {
-  window.alert("La cantidad debe ser un número entero (sin decimales).");
+function avisarCantidadInvalida(input, mensaje = "La cantidad debe ser un número entero (sin decimales).") {
+  const dialogo = $("avisoCantidad");
+  $("mensajeAvisoCantidad").textContent = mensaje;
+
+  if (dialogo.open) return;
+
+  dialogo.addEventListener("close", () => {
+    if (input?.isConnected) input.focus();
+  }, { once: true });
+
+  dialogo.showModal();
 }
 
 function agregarItem(idInterno) {
@@ -1226,8 +1235,7 @@ function agregarItem(idInterno) {
   const cantidad = normalizarCantidad(input?.value);
 
   if (cantidad === null) {
-    avisarCantidadInvalida();
-    input?.focus();
+    avisarCantidadInvalida(input);
     return;
   }
 
@@ -1241,8 +1249,7 @@ function agregarItem(idInterno) {
     const nuevaCantidad = existente.cantidad + cantidad;
 
     if (!Number.isSafeInteger(nuevaCantidad)) {
-      window.alert("La cantidad acumulada supera el límite permitido.");
-      input?.focus();
+      avisarCantidadInvalida(input, "La cantidad acumulada supera el límite permitido.");
       return;
     }
 
@@ -1462,7 +1469,7 @@ function cambiarCantidad(
 
   if (cantidad === null) {
     input.value = String(item.cantidad);
-    avisarCantidadInvalida();
+    avisarCantidadInvalida(input);
     return;
   }
 
